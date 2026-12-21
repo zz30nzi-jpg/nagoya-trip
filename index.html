@@ -47,6 +47,11 @@ ol.stops{list-style:none;margin:0;padding:0}
 .map b{display:block;padding:10px 14px}
 .map iframe{display:block;width:100%;height:300px;border:0;background:#e3e9ef}
 .stop .map{margin-top:12px}
+.route iframe{height:360px}
+.route p{margin:0;padding:0 14px 10px;color:var(--sub);font-size:15px}
+.map .btn{margin:10px 14px 14px}
+#route{margin-bottom:20px}
+.pin{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;font-weight:700;margin-right:7px;vertical-align:1px}
 .info{margin:34px 0 0;padding:26px 0 50px;border-top:1px solid var(--line);display:grid;gap:30px}
 .info h2{margin-top:0}
 .info ul{margin:8px 0 0;padding:0;list-style:none}
@@ -70,6 +75,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <main class="wrap">
 <div class="scene" id="scene" aria-hidden="true"></div>
 <h2 id="title"></h2><p class="lead" id="lead"></p>
+<div id="route"></div>
 <div class="cols"><ol class="stops" id="stops"></ol><aside id="side" aria-label="지도"></aside></div>
 <section class="info">
 <div><h2>출발 전 확인</h2><p class="note">체크 표시는 이 기기에만 저장돼요.</p><ul id="todo"></ul></div>
@@ -138,15 +144,21 @@ const $=s=>document.querySelector(s),q=s=>s.q||s.j,E=encodeURIComponent;
 const wide=matchMedia('(min-width:900px)');let day=1,sel=-1;
 const dir=(to,from,m)=>`https://www.google.com/maps/dir/?api=1${from?'&origin='+E(from):''}&destination=${E(to)}&travelmode=${m||'transit'}&hl=ko`;
 function mapBox(s){const d=document.createElement('div');d.className='map';d.innerHTML=`<b>${s.n}</b><iframe title="${s.n} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${E(q(s))}&hl=ko&z=15&output=embed"></iframe>`;return d}
+// 하루 동선: 지도에 나오는 장소를 순서대로 잇고 A, B, C를 붙입니다.
+function path(D){const P=[];D.stops.forEach((s,i)=>{if(s.nomap)return;const k=q(s);if(!P.length||P[P.length-1].k!==k)P.push({k,i})});return P}
+function routeBox(D){const K=path(D).map(x=>x.k),d=document.createElement('div');d.className='map route';
+ const all=`https://www.google.com/maps/dir/?api=1&origin=${E(K[0])}&destination=${E(K[K.length-1])}&waypoints=${E(K.slice(1,-1).join('|'))}&travelmode=driving&hl=ko`;
+ d.innerHTML=`<b>${D.tab} 전체 동선</b><p>순서와 위치를 보는 지도예요. 선은 찻길 기준이라 실제 전철 길과 달라요.</p><iframe title="${D.tab} 전체 동선 지도" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?saddr=${E(K[0])}&daddr=${K.slice(1).map(E).join('+to:')}&dirflg=d&hl=ko&output=embed"></iframe><a class="btn" target="_blank" rel="noopener" href="${all}">구글맵에서 크게 보기</a>`;return d}
+function showRoute(){const D=DAYS[day-1];sel=-1;document.querySelectorAll('.map').forEach(e=>e.remove());document.querySelectorAll('.stop').forEach(e=>e.classList.remove('on'));$(wide.matches?'#side':'#route').append(routeBox(D))}
 function pick(i){const S=DAYS[day-1].stops,same=sel===i&&!wide.matches;sel=same?-1:i;
- document.querySelectorAll('.map').forEach(e=>e.remove());
+ document.querySelectorAll(wide.matches?'.map':'.stop .map').forEach(e=>e.remove());
  document.querySelectorAll('.stop').forEach((e,k)=>{e.classList.toggle('on',k===sel);const b=e.querySelector('[data-i]');if(b){b.textContent=k===sel&&!wide.matches?'지도 닫기':'지도 보기'}});
- if(sel<0)return;const m=mapBox(S[sel]);(wide.matches?$('#side'):document.querySelectorAll('.stop .box')[sel]).append(m)}
+ if(sel<0)return;const m=mapBox(S[sel]);if(wide.matches){const b=document.createElement('button');b.className='btn';b.textContent='전체 동선 보기';b.onclick=showRoute;m.append(b)}(wide.matches?$('#side'):document.querySelectorAll('.stop .box')[sel]).append(m)}
 function show(n){day=n;sel=-1;const D=DAYS[n-1];document.body.dataset.day=n;$('#scene').innerHTML=SCENES[n-1];$('#title').textContent=D.title;$('#lead').textContent=D.lead;
- document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===n-1));let prev=null;
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===n-1));let prev=null;const L={};path(D).forEach((x,k)=>L[x.i]=String.fromCharCode(65+k));
  $('#stops').innerHTML=D.stops.map((s,i)=>{let a='';if(!s.nomap){const from=prev&&prev!==q(s)?prev:null;a=`<div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${dir(q(s),null,s.m)}">길찾기</a><button class="btn" data-i="${i}">지도 보기</button>${from?`<a class="btn" target="_blank" rel="noopener" href="${dir(q(s),from,s.m)}">이전 장소에서</a>`:''}</div>`;prev=q(s)}
- return `<li class="stop"><div class="time">${s.t}</div><div class="box"><h3>${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
- document.querySelectorAll('.map').forEach(e=>e.remove());if(wide.matches)pick(D.stops.findIndex(s=>!s.nomap));
+ return `<li class="stop"><div class="time">${s.t}</div><div class="box"><h3>${L[i]?`<span class="pin">${L[i]}</span>`:''}${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
+ showRoute();
  history.replaceState(null,'','#'+n)}
 $('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-n="${i+1}">${d.tab}<small>${d.w}요일</small></button>`).join('');
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.n);scrollTo(0,0)}};
