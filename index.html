@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>우리 가족 나고야 여행</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -25,7 +25,7 @@ button,a{font:inherit;color:inherit}
 header{padding:28px 0 18px}
 h1{font-size:clamp(28px,6vw,42px);line-height:1.2;letter-spacing:-.03em;margin:0;font-weight:800}
 header p{margin:6px 0 0;color:var(--sub)}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav:not(.bar){position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:8px;padding-bottom:8px}
 .tabs button{min-height:54px;border:0;border-radius:10px;background:transparent;cursor:pointer;line-height:1.25;font-weight:700;padding:4px}
 .tabs small{display:block;font-weight:500;font-size:14px;color:var(--sub)}
@@ -86,11 +86,34 @@ ol.stops{list-style:none;margin:0;padding:0}
  .cols{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
  #side{position:sticky;top:88px}#side iframe{height:min(560px,calc(100vh - 170px))}#side .route{max-height:calc(100vh - 104px);overflow:auto}
  .info{grid-template-columns:1fr 1fr;gap:48px}}
-@media(max-width:899px){#side{display:none}}
+.bar{display:none}
+@media(max-width:899px){
+ #side{display:none}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ header{padding:16px 0 8px}h1{font-size:24px}header p{font-size:15px;margin-top:2px}
+ .tabs{gap:4px;padding-top:6px;padding-bottom:6px}.tabs button{min-height:50px}
+ .scene{height:92px;margin-top:12px;border-radius:14px}
+ h2{font-size:22px;margin-top:14px}.lead{margin-bottom:12px}
+ .stop{display:block;padding-bottom:12px}
+ .time{text-align:left;padding:0 0 4px 2px;color:var(--c);font-size:18px}
+ .thumb{width:92px}.thumb img{height:70px}
+ .acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:15px;white-space:nowrap}
+ .photos{scrollbar-width:none;scroll-snap-type:x mandatory}.photos::-webkit-scrollbar{display:none}.photos figure{scroll-snap-align:start}
+ .bar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bar button{min-height:64px;border:0;background:none;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;line-height:1.3}
+ .bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bar button[aria-current=page]{color:var(--c);font-weight:700}
+ body[data-view=list] :is(#route,.info),body[data-view=map] :is(header,.scene,#title,#lead,.cols,.info),body[data-view=info] :is(header,nav:not(.bar),.scene,#title,#lead,.cols,#route){display:none}
+ .info{margin:0;border:0;padding:22px 0 30px}
+ #route{margin:10px 0}
+ .route>b,.route>p{display:none}
+ .lmap{height:calc(100vh - 280px - env(safe-area-inset-bottom));height:calc(100dvh - 280px - env(safe-area-inset-bottom));min-height:260px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips li{flex:none}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-<body data-day="1">
+<body data-day="1" data-view="list">
 <header class="wrap"><h1>우리 가족 나고야 여행</h1><p>2027년 1월 1일 금요일부터 4일 월요일까지</p></header>
 <nav><div class="wrap tabs" role="tablist" aria-label="날짜 선택" id="tabs"></div></nav>
 <main class="wrap">
@@ -108,6 +131,8 @@ ol.stops{list-style:none;margin:0;padding:0}
 </ul></div>
 </section>
 </main>
+<nav class="bar" id="bar" aria-label="화면 선택"><button data-v="list" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>일정</button><button data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>지도</button><button data-v="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.500l2.500 2.500L20 5.500M20 12v7H4V5h10"/></svg>준비</button></nav>
+
 <script>
 // 일정은 여기만 고치면 됩니다.
 // t 시간, n 이름, j 일본어 이름(지도 검색어 q가 없으면 이걸로 검색), d 설명, g 강조 표시, m 이동수단(walking / transit), nomap 지도 없음
@@ -206,16 +231,16 @@ function koStyle(){return STYLE=STYLE||fetch('https://tiles.openfreemap.org/styl
 function baseMap(m){koStyle().then(st=>{if(lm===m)L.maplibreGL({style:JSON.parse(JSON.stringify(st)),interactive:false}).addTo(m)}).catch(()=>{STYLE=null})}
 function routeBox(D){const P=path(D),K=P.map(x=>x.k),d=document.createElement('div');d.className='map route';
  const all=`https://www.google.com/maps/dir/?api=1&origin=${E(K[0])}&destination=${E(K[K.length-1])}&waypoints=${E(K.slice(1,-1).join('|'))}&travelmode=driving&hl=ko`;
- d.innerHTML=`<b>${D.tab} 전체 동선</b><p>번호 순서대로 가요. 아래 장소를 누르면 지도가 그곳으로 확대돼요.</p><div class="lmap"></div><ol class="chips">${P.map((x,k)=>`<li><button data-k="${k}"><span class="pin">${k+1}</span>${x.n}</button></li>`).join('')}</ol><div class="acts" style="padding:0 14px 14px;margin:12px 0 0"><button class="btn" style="margin:0" data-k="all">전체 보기</button>${new Set(P.filter(inCity).map(x=>x.k)).size>1&&!P.every(inCity)?'<button class="btn" style="margin:0" data-k="city">나고야 시내 크게</button>':''}<a class="btn" style="margin:0" target="_blank" rel="noopener" href="${all}">구글맵에서 보기</a></div>`;return d}
+ d.innerHTML=`<b>${D.tab} 전체 동선</b><p>번호 순서대로 가요. 아래 장소를 누르면 지도가 그곳으로 확대돼요.</p><div class="lmap"></div><ol class="chips">${P.map((x,k)=>`<li><button data-k="${k}"><span class="pin">${k+1}</span>${x.n}</button></li>`).join('')}</ol><div class="acts" style="padding:0 14px 14px;margin:12px 0 0"><button class="btn" style="margin:0" data-k="all">전체 보기</button>${new Set(P.filter(inCity).map(x=>x.k)).size>1&&!P.every(inCity)?'<button class="btn" style="margin:0" data-k="city">시내 크게</button>':''}<a class="btn" style="margin:0" target="_blank" rel="noopener" href="${all}">구글맵 열기</a></div>`;return d}
 function drawRoute(box,D){if(lm){lm.remove();lm=null}if(!window.L)return;const P=path(D),phone=matchMedia('(pointer:coarse)').matches,color=getComputedStyle(document.body).getPropertyValue('--c').trim();
- const m=lm=L.map(box.querySelector('.lmap'),{scrollWheelZoom:false,dragging:!phone,zoomSnap:.5});m.attributionControl.setPrefix(false);
+ const m=lm=L.map(box.querySelector('.lmap'),{scrollWheelZoom:false,dragging:!phone||!wide.matches,zoomSnap:.5});m.attributionControl.setPrefix(false);
  baseMap(m);
  const line=P.map(x=>x.at);L.polyline(line,{color:'#fff',weight:7,opacity:.85}).addTo(m);L.polyline(line,{color,weight:4,dashArray:'2 9',lineCap:'round'}).addTo(m);
  const G={};P.forEach((x,k)=>(G[x.k]=G[x.k]||{at:x.at,n:[],t:[],p:PHOTO[x.n]},G[x.k].n.push(k+1),G[x.k].t.push(x.n)));
  const M={};Object.entries(G).forEach(([k,g])=>{M[k]=L.marker(g.at,{title:g.t.join(', '),zIndexOffset:1000-g.n[0]*10,icon:L.divIcon({className:'',html:`<div class="num" style="width:max-content;transform:translate(-50%,-50%)">${g.n.join(' · ')}</div>`,iconSize:[0,0]})}).bindPopup((g.p?`<img class="pop" src="${file(g.p[0][0],330)}" alt="">`:'')+[...new Set(g.t)].join('<br>'),{offset:[0,-10]}).addTo(m)});
  const all=()=>{m.closePopup();m.fitBounds(line,{padding:[34,34],animate:false})};all();
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='all')return all();if(b.dataset.k==='city'){m.closePopup();return m.fitBounds(P.filter(inCity).map(x=>x.at),{padding:[40,40],animate:false})}const x=P[b.dataset.k];m.setView(x.at,16,{animate:false});M[x.k].openPopup();box.querySelector('.lmap').scrollIntoView({block:'nearest'})}}
-function showRoute(){const D=DAYS[day-1];sel=-1;document.querySelectorAll('.map').forEach(e=>e.remove());document.querySelectorAll('.stop').forEach(e=>e.classList.remove('on'));const b=routeBox(D);$(wide.matches?'#side':'#route').append(b);drawRoute(b,D)}
+function showRoute(){const D=DAYS[day-1];sel=-1;document.querySelectorAll('.map').forEach(e=>e.remove());document.querySelectorAll('.stop').forEach(e=>e.classList.remove('on'));if(!wide.matches&&document.body.dataset.view!=='map')return;const b=routeBox(D);$(wide.matches?'#side':'#route').append(b);drawRoute(b,D)}
 function pick(i){const S=DAYS[day-1].stops,same=sel===i&&!wide.matches;sel=same?-1:i;
  document.querySelectorAll(wide.matches?'.map':'.stop .map').forEach(e=>e.remove());
  document.querySelectorAll('.stop').forEach((e,k)=>{e.classList.toggle('on',k===sel);const b=e.querySelector('[data-i]');if(b){b.textContent=k===sel&&!wide.matches?'지도 닫기':'지도 보기'}});
@@ -227,9 +252,14 @@ function show(n){day=n;sel=-1;const D=DAYS[n-1];document.body.dataset.day=n;$('#
  showRoute();
  history.replaceState(null,'','#'+n)}
 $('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-n="${i+1}">${d.tab}<small>${d.w}요일</small></button>`).join('');
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.n);scrollTo(0,0)}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){listY=0;show(+b.dataset.n);scrollTo(0,0)}};
 $('#stops').onclick=e=>{const b=e.target.closest('[data-i]');if(b)return pick(+b.dataset.i);const x=e.target.closest('.box.has');if(x&&(e.target.closest('.thumb')||!e.target.closest('a,button,.photos,.map')))togglePhoto(x.parentNode)};
 wide.onchange=()=>show(day);
+// 휴대폰 아래 메뉴: 일정 / 지도 / 준비
+let listY=0;
+$('#bar').onclick=e=>{const b=e.target.closest('button'),B=document.body;if(!b||b.dataset.v===B.dataset.view)return;if(B.dataset.view==='list')listY=scrollY;B.dataset.view=b.dataset.v;
+ document.querySelectorAll('#bar button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ if(b.dataset.v==='map')showRoute();scrollTo({top:b.dataset.v==='list'?listY:0,behavior:'instant'})};
 let done={};try{done=JSON.parse(localStorage.getItem('nagoya')||'{}')}catch{}
 $('#todo').innerHTML=TODO.map(t=>`<li><label><input type="checkbox" value="${t}" ${done[t]?'checked':''}><span>${t}</span></label></li>`).join('');
 $('#todo').onchange=e=>{done[e.target.value]=e.target.checked;try{localStorage.setItem('nagoya',JSON.stringify(done))}catch{}};
