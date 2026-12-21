@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>우리 가족 나고야 여행</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#16243a;--sub:#53627a;--line:#d5dee8;--bg:#f1f5f9;--card:#fff;--c:#3d4fc4;--soft:#e7eafb}
+body[data-day="2"]{--c:#1f6f94;--soft:#dff0f7}
+body[data-day="3"]{--c:#b3245a;--soft:#fbe5ed}
+body[data-day="4"]{--c:#2c6b4a;--soft:#e1f0e7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 18px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.2;letter-spacing:-.03em;margin:0;font-weight:800}
+header p{margin:6px 0 0;color:var(--sub)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:8px;padding-bottom:8px}
+.tabs button{min-height:54px;border:0;border-radius:10px;background:transparent;cursor:pointer;line-height:1.25;font-weight:700;padding:4px}
+.tabs small{display:block;font-weight:500;font-size:14px;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--c);color:#fff}
+.tabs button[aria-selected=true] small{color:#fff}
+.scene{margin:16px 0 0;border-radius:16px;overflow:hidden;height:clamp(150px,26vw,250px)}
+.scene svg{width:100%;height:100%;display:block}
+h2{font-size:clamp(23px,4vw,30px);letter-spacing:-.025em;line-height:1.3;margin:18px 0 2px}
+.lead{margin:0 0 18px;color:var(--sub)}
+.cols{display:grid;gap:24px}
+ol.stops{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:58px 1fr;gap:12px;position:relative;padding-bottom:14px}
+.time{font-weight:700;font-variant-numeric:tabular-nums;padding-top:13px;text-align:right}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.stop.on .box{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.box h3{margin:0;font-size:19px;line-height:1.4;letter-spacing:-.015em}
+.jp{color:var(--sub);font-size:15px}
+.box p{margin:4px 0 0}
+.tag{display:inline-block;background:var(--soft);color:var(--c);border-radius:6px;font-size:14px;font-weight:700;padding:1px 8px;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;text-decoration:none;font-weight:600;font-size:16px;cursor:pointer}
+.btn.main{background:var(--c);border-color:var(--c);color:#fff}
+.map{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.map b{display:block;padding:10px 14px}
+.map iframe{display:block;width:100%;height:300px;border:0;background:#e3e9ef}
+.stop .map{margin-top:12px}
+.info{margin:34px 0 0;padding:26px 0 50px;border-top:1px solid var(--line);display:grid;gap:30px}
+.info h2{margin-top:0}
+.info ul{margin:8px 0 0;padding:0;list-style:none}
+.info li{border-bottom:1px solid var(--line)}
+.info label{display:flex;gap:12px;padding:12px 0;cursor:pointer}
+.info input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--c)}
+.info input:checked+span{color:var(--sub);text-decoration:line-through}
+.info li.t{padding:10px 0}
+.note{color:var(--sub);font-size:15px;margin:4px 0 0}
+@media(min-width:900px){
+ .cols{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+ #side{position:sticky;top:88px}#side iframe{height:min(560px,calc(100vh - 170px))}
+ .info{grid-template-columns:1fr 1fr;gap:48px}}
+@media(max-width:899px){#side{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-day="1">
+<header class="wrap"><h1>우리 가족 나고야 여행</h1><p>2027년 1월 1일 금요일부터 4일 월요일까지</p></header>
+<nav><div class="wrap tabs" role="tablist" aria-label="날짜 선택" id="tabs"></div></nav>
+<main class="wrap">
+<div class="scene" id="scene" aria-hidden="true"></div>
+<h2 id="title"></h2><p class="lead" id="lead"></p>
+<div class="cols"><ol class="stops" id="stops"></ol><aside id="side" aria-label="지도"></aside></div>
+<section class="info">
+<div><h2>출발 전 확인</h2><p class="note">체크 표시는 이 기기에만 저장돼요.</p><ul id="todo"></ul></div>
+<div><h2>챙겨두면 편한 것</h2><ul>
+<li class="t"><b>2일은 눈길용으로 입기</b><br>미끄럼 방지 신발, 핫팩, 장갑, 우산</li>
+<li class="t"><b>나바나노사토 입장권</b><br>1일 낮에 세븐일레븐이나 패밀리마트에서 구입. 1인 3,000엔, 안에서 쓰는 1,000엔 쿠폰 포함</li>
+<li class="t"><b>돌아오는 직행버스</b><br>18:35, 18:50, 19:05, 19:25, 19:45, 20:05, 20:25, 20:45, 막차 21:05</li>
+<li class="t"><b>급할 때 일본 전화</b><br>경찰 <a href="tel:110">110</a>, 구급차와 소방 <a href="tel:119">119</a></li>
+</ul></div>
+</section>
+</main>
+<script>
+// 일정은 여기만 고치면 됩니다.
+// t 시간, n 이름, j 일본어 이름(지도 검색어 q가 없으면 이걸로 검색), d 설명, g 강조 표시, m 이동수단(walking / transit), nomap 지도 없음
+const HOTEL={j:'名古屋駅 桜通口'};
+const DAYS=[
+{tab:'1일',w:'금',title:'새해 첫날과 불빛 축제',lead:'다섯 명이 함께 다니는 날',stops:[
+ {t:'09:10',n:'인천공항 1터미널 출발',d:'2시간 전에는 공항에 도착해요.',nomap:1},
+ {t:'10:55',n:'나고야 공항 도착',j:'中部国際空港 第2ターミナル',d:'입국 후 특급열차 뮤스카이로 나고야역까지 가요. 좌석권은 도착해서 사요.'},
+ {t:'12:30',n:'호텔에 짐 맡기기',...HOTEL,d:'체크인은 15시부터라 짐만 맡겨요.'},
+ {t:'13:00',n:'오스 관음',j:'大須観音',d:'새해를 맞은 절 풍경을 구경해요. 비행기가 늦으면 여기는 건너뛰어요.'},
+ {t:'13:30',n:'오스 상점가',j:'大須商店街',d:'길거리 음식으로 가볍게 점심. 1일에는 문을 닫은 가게도 있어요.',m:'walking'},
+ {t:'14:50',n:'직행버스 줄 서기',j:'名鉄バスセンター',d:'4층에서 타요. 15:20 출발, 편도 1,300엔, 예약 없이 선착순이에요.'},
+ {t:'15:55',n:'나바나노사토',j:'なばなの里',d:'도착하면 식당부터 가서 이른 생신 저녁을 먹어요. 1시간 넘게 기다려야 하면 불빛을 먼저 보고 나고야역에서 저녁을 먹어요.',g:'예약 없이 선착순'},
+ {t:'17:00',n:'불빛 축제',j:'なばなの里',d:'해가 지면 불이 켜져요. 빛의 터널과 온실을 둘러봐요.',nomap:1},
+ {t:'18:50',n:'버스로 나고야 복귀',d:'나고야역까지 40분쯤 걸려요. 줄이 길 수 있으니 조금 일찍 나와요.',nomap:1},
+ {t:'19:30',n:'호텔 체크인',...HOTEL,d:'편의점에서 내일 아침거리를 사두고 일찍 쉬어요.'}]},
+{tab:'2일',w:'토',title:'눈 마을 시라카와고와 다카야마',lead:'버스투어 하는 날. 아침 일찍 나가요.',stops:[
+ {t:'06:35',n:'호텔에서 출발',...HOTEL,d:'따뜻하게 입고 아침거리를 챙겨요.'},
+ {t:'07:10',n:'미라이타워 1층에 모이기',j:'中部電力 MIRAI TOWER',d:'07:25까지 모이고 버스는 07:30 정각에 떠나요. 아이트립 깃발을 든 가이드를 찾아요.',g:'늦으면 못 타요'},
+ {t:'낮',n:'시라카와고',j:'白川郷 合掌造り集落',d:'초가지붕 마을. 방문 순서와 시간은 가이드 안내를 따라요.',m:'driving'},
+ {t:'낮',n:'다카야마 옛 거리',j:'高山 古い町並',d:'옛 상점 거리를 걷고 히다규를 맛봐요. 점심값은 투어에 포함되지 않아요.',m:'driving'},
+ {t:'18:00',n:'나고야 도착',d:'눈이나 교통 사정으로 늦어질 수 있어요.',nomap:1},
+ {t:'19:30',n:'오아시스21과 사카에 야경',j:'オアシス21',d:'저녁을 먹고 가볍게 산책해요. 피곤하면 바로 호텔로 가요.'}]},
+{tab:'3일',w:'일',title:'이누야마성, 겨울 모란, 야경',lead:'14:30까지 다섯 명, 그 뒤로는 네 명',stops:[
+ {t:'08:10',n:'호텔에서 출발',...HOTEL,d:'언니는 체크아웃하고 짐을 맡겨요.'},
+ {t:'09:00',n:'이누야마성',j:'犬山城',d:'성 안쪽 계단이 매우 가팔라요. 밖에서만 봐도 좋아요.'},
+ {t:'10:00',n:'산코이나리 신사',j:'三光稲荷神社 犬山',d:'줄지어 선 붉은 문과 하트 모양 소원패가 있어요.',m:'walking'},
+ {t:'10:30',n:'이누야마 옛 거리',j:'犬山城下町',d:'꼬치 간식을 먹으며 가족사진을 찍어요. 11:30에는 나와요.',m:'walking'},
+ {t:'12:15',n:'나고야역에서 점심',j:'JRセントラルタワーズ タワーズプラザ',d:'저녁에 장어덮밥을 먹으니 가볍게 먹어요.'},
+ {t:'14:30',n:'언니 배웅',j:'名鉄名古屋駅',d:'호텔에서 짐을 찾아 공항행 특급열차를 타요. 비행기는 17:50 출발이에요.',g:'시간 꼭 지키기',m:'walking'},
+ {t:'15:10',n:'도쿠가와엔',j:'徳川園',d:'짚으로 감싼 겨울 모란을 볼 수 있는 일본 정원. 입장은 17시까지, 300엔.'},
+ {t:'17:30',n:'장어덮밥',d:'가게 이름은 정해지면 추가할게요.',nomap:1},
+ {t:'19:00',n:'미라이타워 야경',j:'中部電力 MIRAI TOWER',d:'전망대에서 별자리 영상 전시를 해요. 1,800엔, 마지막 입장 20:40.'}]},
+{tab:'4일',w:'월',title:'신궁 숲길과 나고야성',lead:'나고야를 마저 보고 돌아가는 날',stops:[
+ {t:'08:00',n:'호텔 체크아웃',...HOTEL,d:'짐은 호텔에 맡겨요.'},
+ {t:'08:30',n:'아쓰타 신궁',j:'熱田神宮',d:'큰 나무가 늘어선 숲길을 걸어요. 입장료는 없어요.'},
+ {t:'09:45',n:'나고야성',j:'名古屋城',d:'새해 축제와 화려한 혼마루 궁전을 봐요. 1,000엔. 천수각 안은 들어갈 수 없어요.'},
+ {t:'11:30',n:'긴샤치 요코초에서 점심',j:'金シャチ横丁 義直ゾーン',d:'나고야성 정문 앞 먹자골목이에요.',m:'walking'},
+ {t:'12:45',n:'나고야역에서 선물 사기',j:'ジェイアール名古屋タカシマヤ',d:'지하 식품 매장에서 과자와 선물을 골라요.'},
+ {t:'13:50',n:'호텔에서 짐 찾기',...HOTEL,d:'14:15에는 공항행 열차를 타러 가요.',m:'walking'},
+ {t:'15:30',n:'나고야 공항 2터미널',j:'中部国際空港 第2ターミナル',d:'늦어도 이 시간까지 도착해요.',g:'시간 꼭 지키기'},
+ {t:'17:50',n:'나고야 출발',d:'인천공항 1터미널에 19:55 도착해요.',nomap:1}]}];
+const TODO=['2일 버스투어 날짜와 인원 확인','3일 장어덮밥집 인원 확인','언니 항공권과 터미널 확인','비짓 재팬 웹에 입국 정보 등록','여권 유효기간 확인','휴대폰 로밍이나 유심 준비','엔화와 해외 결제 카드 준비'];
+
+const glow=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const SVG=(s)=>`<svg viewBox="0 0 1100 250" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
+const house=(x,s)=>`<g transform="translate(${x} 215) scale(${s})"><path d="M-48 0V-30H48V0Z" fill="#6b5546"/><path d="M-66-22L0-122L66-22Z" fill="#8a7462"/><path d="M-72-22L0-130L72-22L56-24L0-104L-56-24Z" fill="#fff"/><path d="M-12-42H12V-60H-12ZM-36-6H-16V-22H-36ZM16-6H36V-22H16Z" fill="#ffd98a"/></g>`;
+const SCENES=[
+ SVG(`<rect width="1100" height="250" fill="#141a4a"/><path d="M430 250L528 168H572L670 250Z" fill="#2a3278"/>${glow(9,i=>{const r=26+i*i*3.6+i*9;return glow(23,k=>{const a=Math.PI*k/22;return `<circle cx="${(550-Math.cos(a)*r*1.35).toFixed(1)}" cy="${(172+i*9-Math.sin(a)*r).toFixed(1)}" r="${(1.2+i*.55).toFixed(1)}" fill="${['#ffe7a3','#ffd0dc','#bcd3ff'][i%3]}"/>`})})}`),
+ SVG(`<rect width="1100" height="250" fill="#a9d0e2"/><path d="M0 160L170 50L300 130L470 30L640 140L800 60L960 140L1100 70V250H0Z" fill="#d7eaf3"/><path d="M0 200Q300 160 560 195T1100 185V250H0Z" fill="#fff"/>${house(390,.75)}${house(560,1.05)}${house(730,.7)}${glow(70,i=>`<circle cx="${(i*197)%1100}" cy="${(i*83)%235}" r="${1.5+i%3}" fill="#fff"/>`)}`),
+ SVG(`<rect width="1100" height="250" fill="#f3c6d3"/><circle cx="720" cy="90" r="46" fill="#fff3ea"/><path d="M0 215Q280 130 550 180T1100 175V250H0Z" fill="#7a3350"/><g transform="translate(540 182)"><path d="M-70 0L-58-34H58L70 0Z" fill="#cdbfc0"/><path d="M-48-34V-66H48V-34ZM-32-78V-100H32V-78Z" fill="#fff"/><path d="M-66-62Q-46-66-38-82H38Q46-66 66-62ZM-46-98Q-26-104 0-128Q26-104 46-98Z" fill="#33304a"/><path d="M-30-44V-56H-20V-44ZM-5-44V-56H5V-44ZM20-44V-56H30V-44ZM-6-84V-94H6V-84Z" fill="#33304a"/></g>${[330,410,690,780].map((x,i)=>`<g transform="translate(${x} ${222-i%2*8})">${glow(6,k=>`<ellipse rx="10" ry="17" transform="rotate(${k*60}) translate(0 -11)" fill="${k%2?'#d63a72':'#e8608f'}"/>`)}<circle r="6" fill="#ffd66b"/></g>`).join('')}`),
+ SVG(`<rect width="1100" height="250" fill="#cfe4d5"/>${glow(16,i=>`<path d="M${i*74-10} 250V${50+i%3*24}" stroke="#4d7d62" stroke-width="13"/><ellipse cx="${i*74-10}" cy="${54+i%3*24}" rx="54" ry="62" fill="${i%2?'#3f7a58':'#578f6d'}"/>`)}<path d="M430 250L520 175H580L670 250Z" fill="#efe7d6"/><g fill="#8a5a3b"><path d="M452 88Q550 100 648 88V73Q550 85 452 73Z"/><path d="M474 118H626V130H474Z"/><path d="M490 95H505L501 250H484ZM595 95H610L616 250H599Z"/></g>`)];
+
+const $=s=>document.querySelector(s),q=s=>s.q||s.j,E=encodeURIComponent;
+const wide=matchMedia('(min-width:900px)');let day=1,sel=-1;
+const dir=(to,from,m)=>`https://www.google.com/maps/dir/?api=1${from?'&origin='+E(from):''}&destination=${E(to)}&travelmode=${m||'transit'}&hl=ko`;
+function mapBox(s){const d=document.createElement('div');d.className='map';d.innerHTML=`<b>${s.n}</b><iframe title="${s.n} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${E(q(s))}&hl=ko&z=15&output=embed"></iframe>`;return d}
+function pick(i){const S=DAYS[day-1].stops,same=sel===i&&!wide.matches;sel=same?-1:i;
+ document.querySelectorAll('.map').forEach(e=>e.remove());
+ document.querySelectorAll('.stop').forEach((e,k)=>{e.classList.toggle('on',k===sel);const b=e.querySelector('[data-i]');if(b){b.textContent=k===sel&&!wide.matches?'지도 닫기':'지도 보기'}});
+ if(sel<0)return;const m=mapBox(S[sel]);(wide.matches?$('#side'):document.querySelectorAll('.stop .box')[sel]).append(m)}
+function show(n){day=n;sel=-1;const D=DAYS[n-1];document.body.dataset.day=n;$('#scene').innerHTML=SCENES[n-1];$('#title').textContent=D.title;$('#lead').textContent=D.lead;
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===n-1));let prev=null;
+ $('#stops').innerHTML=D.stops.map((s,i)=>{let a='';if(!s.nomap){const from=prev&&prev!==q(s)?prev:null;a=`<div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${dir(q(s),null,s.m)}">길찾기</a><button class="btn" data-i="${i}">지도 보기</button>${from?`<a class="btn" target="_blank" rel="noopener" href="${dir(q(s),from,s.m)}">이전 장소에서</a>`:''}</div>`;prev=q(s)}
+ return `<li class="stop"><div class="time">${s.t}</div><div class="box"><h3>${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
+ document.querySelectorAll('.map').forEach(e=>e.remove());if(wide.matches)pick(D.stops.findIndex(s=>!s.nomap));
+ history.replaceState(null,'','#'+n)}
+$('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-n="${i+1}">${d.tab}<small>${d.w}요일</small></button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.n);scrollTo(0,0)}};
+$('#stops').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};
+wide.onchange=()=>show(day);
+let done={};try{done=JSON.parse(localStorage.getItem('nagoya')||'{}')}catch{}
+$('#todo').innerHTML=TODO.map(t=>`<li><label><input type="checkbox" value="${t}" ${done[t]?'checked':''}><span>${t}</span></label></li>`).join('');
+$('#todo').onchange=e=>{done[e.target.value]=e.target.checked;try{localStorage.setItem('nagoya',JSON.stringify(done))}catch{}};
+// 여행 중에는 그날 일정이 먼저 열립니다.
+const now=new Date(Date.now()+9*36e5).toISOString().slice(0,10),hit=/^2027-01-0([1-4])$/.exec(now);
+show(hit?+hit[1]:Math.min(4,Math.max(1,+location.hash.slice(1)||1)));
+</script>
+</body></html>
