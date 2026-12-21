@@ -45,7 +45,18 @@ ol.stops{list-style:none;margin:0;padding:0}
 .jp{color:var(--sub);font-size:15px}
 .box p{margin:4px 0 0}
 .tag{display:inline-block;background:var(--soft);color:var(--c);border-radius:6px;font-size:14px;font-weight:700;padding:1px 8px;margin-top:6px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.box.has{cursor:pointer}
+.thumb{float:right;width:76px;margin:0 0 6px 10px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;font-size:14px;font-weight:600}
+.thumb img{display:block;width:100%;height:56px;object-fit:cover;background:#e3e9ef}
+.thumb span{display:block;padding:3px 0}
+.photos{clear:both;display:flex;gap:10px;overflow-x:auto;margin-top:10px;cursor:auto}
+.photos figure{margin:0;flex:0 0 100%}
+.photos figure:not(:only-child){flex-basis:90%}
+.photos img{display:block;width:100%;height:clamp(210px,34vw,320px);object-fit:cover;border-radius:10px;background:#e3e9ef}
+.photos figcaption{font-size:15px;margin-top:5px}
+.photos figcaption a{display:block;color:var(--sub);font-size:13px}
+.pop{display:block;width:180px;height:115px;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.acts{clear:both;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;text-decoration:none;font-weight:600;font-size:16px;cursor:pointer}
 .btn.main{background:var(--c);border-color:var(--c);color:#fff}
 .map{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -153,6 +164,34 @@ const SCENES=[
 const $=s=>document.querySelector(s),q=s=>s.q||s.j,E=encodeURIComponent;
 const wide=matchMedia('(min-width:900px)');let day=1,sel=-1;
 const dir=(to,from,m)=>`https://www.google.com/maps/dir/?api=1${from?'&origin='+E(from):''}&destination=${E(to)}&travelmode=${m||'transit'}&hl=ko`;
+// 장소별 사진: 위키미디어 공용 [파일명, 찍은 사람, 이용 조건, 설명]
+const PHOTO={
+"나고야 공항 도착":[["Meitetsu μSky running on railroad crossing near Inuyama Bridge.jpg", "KKPCW", "CC BY-SA 4.0", "공항 특급열차 뮤스카이"], ["Centrair terminal2-2.jpg", "ブルーノ", "CC BY-SA 4.0", "나고야 공항 2터미널"]],
+"오스 관음":[["Osu Kannon main hall 2025-02 ac (1).jpg", "Asturio Cantabrio", "CC BY-SA 4.0", "오스 관음 본당"]],
+"오스 상점가":[["大須商店街 - 3467815545.jpg", "PrincessCCCC", "CC BY 2.0", "지붕이 있는 상점가"], ["大須新天地商店街.jpg", "Gnsin", "CC BY-SA 3.0", "신텐치 거리"]],
+"직행버스 줄 서기":[["Meitetsu Bus Center 20200917-01.jpg", "円周率３パーセント", "CC BY-SA 4.0", "메이테쓰 버스센터 승강장"]],
+"나바나노사토":[["Nabana no Sato Tunnel Of Light, Nagoya, Japan, 11-06-2025.jpg", "Leongyy02", "CC BY 4.0", "빛의 터널"], ["Illumination of Nabana no sato 2010.JPG", "おにく", "CC BY-SA 3.0", "예전 불빛 축제. 해마다 모양이 달라요"]],
+"불빛 축제":[["Illumination of Nabana no sato 2010.JPG", "おにく", "CC BY-SA 3.0", "예전 불빛 축제. 해마다 모양이 달라요"], ["Nabana no Sato Tunnel Of Light, Nagoya, Japan, 11-06-2025.jpg", "Leongyy02", "CC BY 4.0", "빛의 터널"]],
+"미라이타워 1층에 모이기":[["Nagoya TV Tower 名古屋テレビ塔 2021-12-04.jpg", "ウィキ太郎", "Public domain", "미라이타워 야경"]],
+"미라이타워 야경":[["Nagoya TV Tower 名古屋テレビ塔 2021-12-04.jpg", "ウィキ太郎", "Public domain", "미라이타워 야경"]],
+"시라카와고":[["Shirakawa-go 20170202.jpg", "Suicasmo", "CC BY-SA 4.0", "눈 덮인 마을 전경"], ["Gassho-zukuri 2.jpg", "Hou092", "CC BY-SA 3.0", "초가지붕 집"]],
+"다카야마 옛 거리":[["090921 Sanmachi Takayama Japan01s3.jpg", "663highland", "CC BY-SA 4.0", "옛 상점 거리"]],
+"오아시스21과 사카에 야경":[["@Nagoya and Oasis21 and Nagoya TV Tower at night.jpg", "Kyu3a", "CC BY-SA 4.0", "오아시스21과 미라이타워"]],
+"이누야마성":[["Inuyama Castle Keep Tower 2018.jpg", "Suikotei", "CC BY-SA 4.0", "이누야마성 천수각"]],
+"산코이나리 신사":[["Toriis of Sanko Inari Shrine, Inuyama.jpg", "そらみみ", "CC BY-SA 3.0", "줄지어 선 붉은 문"]],
+"이누야마 옛 거리":[["山田五平餅店 (愛知県犬山市) - panoramio.jpg", "gundam2345", "CC BY 3.0", "옛 거리의 떡꼬치 가게"], ["山田五平餅店の五平餅 (愛知県犬山市) - panoramio.jpg", "gundam2345", "CC BY 3.0", "떡꼬치 고헤이모치"]],
+"나고야역에서 점심":[["Nagoya Station JR Central Towers and JR Gate Tower.jpg", "FZHS", "CC0", "나고야역 건물"]],
+"언니 배웅":[["Meitetsu μSky running on railroad crossing near Inuyama Bridge.jpg", "KKPCW", "CC BY-SA 4.0", "공항 특급열차 뮤스카이"]],
+"도쿠가와엔":[["名古屋市徳川園の龍仙湖.jpg", "ウィキ太郎", "Public domain", "연못 정원. 가을 사진이에요"]],
+"장어덮밥":[["Hitsumabushi1.jpg", "Kanesue", "CC BY 2.0", "나고야식 장어덮밥. 예약한 가게 사진은 아니에요"]],
+"아쓰타 신궁":[["Atsuta Shrine.jpg", "Bariston", "CC BY-SA 4.0", "아쓰타 신궁 본전"]],
+"나고야성":[["Nagoya Castle(Larger).jpg", "Base64", "CC BY-SA 3.0", "나고야성 천수각"], ["Inside view of Hommaru Palace of Nagoya Castle 8.JPG", "そらみみ", "CC BY-SA 4.0", "혼마루 궁전 안"]],
+"긴샤치 요코초에서 점심":[["Kinshachi Yokocho.jpg", "Bariston", "CC BY-SA 4.0", "긴샤치 요코초"]],
+"나고야역에서 선물 사기":[["Christmas decoration at the entrance of JR Nagoya Takashimaya in 2013 - 1.jpg", "KKPCW", "CC BY-SA 4.0", "다카시마야 입구. 성탄절 장식 때 사진이에요"]],
+"나고야 공항 2터미널":[["Centrair terminal2-2.jpg", "ブルーノ", "CC BY-SA 4.0", "나고야 공항 2터미널"]]};
+const file=(f,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+function photoBox(s){const d=document.createElement('div');d.className='photos';d.innerHTML=PHOTO[s.n].map(([f,a,l,c])=>`<figure><img src="${file(f,960)}" alt="${c}"><figcaption>${c}<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}">사진: ${a}, ${l}</a></figcaption></figure>`).join('');return d}
+function togglePhoto(li){const s=DAYS[day-1].stops[[...document.querySelectorAll('.stop')].indexOf(li)],o=li.querySelector('.photos'),b=li.querySelector('.thumb');if(!b)return;if(o)o.remove();else li.querySelector('.box p').after(photoBox(s));b.setAttribute('aria-expanded',!o);b.lastChild.textContent=o?'사진':'닫기'}
 function mapBox(s){const d=document.createElement('div');d.className='map';d.innerHTML=`<b>${s.n}</b><iframe title="${s.n} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${E(q(s))}&hl=ko&z=15&output=embed"></iframe>`;return d}
 // 하루 동선: 장소를 순서대로 선으로 잇고 번호를 붙입니다. 새 장소를 넣으면 AT에 좌표도 추가하세요.
 const AT={'中部国際空港 第2ターミナル':[34.8548,136.8161],'名古屋駅 桜通口':[35.1710,136.8837],'大須観音':[35.1598,136.8994],'大須商店街':[35.1592,136.9040],'名鉄バスセンター':[35.1688,136.8842],'なばなの里':[35.0815,136.7035],'中部電力 MIRAI TOWER':[35.1723,136.9083],'白川郷 合掌造り集落':[36.2575,136.9065],'高山 古い町並':[36.1411,137.2595],'オアシス21':[35.1709,136.9096],'犬山城':[35.3883,136.9392],'三光稲荷神社 犬山':[35.3869,136.9391],'犬山城下町':[35.3835,136.9395],'JRセントラルタワーズ タワーズプラザ':[35.1709,136.8826],'名鉄名古屋駅':[35.1692,136.8846],'徳川園':[35.1848,136.9325],'熱田神宮':[35.1275,136.9087],'名古屋城':[35.1849,136.8997],'金シャチ横丁 義直ゾーン':[35.1826,136.8962],'ジェイアール名古屋タカシマヤ':[35.1714,136.8830]};
@@ -172,8 +211,8 @@ function drawRoute(box,D){if(lm){lm.remove();lm=null}if(!window.L)return;const P
  const m=lm=L.map(box.querySelector('.lmap'),{scrollWheelZoom:false,dragging:!phone,zoomSnap:.5});m.attributionControl.setPrefix(false);
  baseMap(m);
  const line=P.map(x=>x.at);L.polyline(line,{color:'#fff',weight:7,opacity:.85}).addTo(m);L.polyline(line,{color,weight:4,dashArray:'2 9',lineCap:'round'}).addTo(m);
- const G={};P.forEach((x,k)=>(G[x.k]=G[x.k]||{at:x.at,n:[],t:[]},G[x.k].n.push(k+1),G[x.k].t.push(x.n)));
- const M={};Object.entries(G).forEach(([k,g])=>{M[k]=L.marker(g.at,{title:g.t.join(', '),zIndexOffset:1000-g.n[0]*10,icon:L.divIcon({className:'',html:`<div class="num" style="width:max-content;transform:translate(-50%,-50%)">${g.n.join(' · ')}</div>`,iconSize:[0,0]})}).bindPopup([...new Set(g.t)].join('<br>'),{offset:[0,-10]}).addTo(m)});
+ const G={};P.forEach((x,k)=>(G[x.k]=G[x.k]||{at:x.at,n:[],t:[],p:PHOTO[x.n]},G[x.k].n.push(k+1),G[x.k].t.push(x.n)));
+ const M={};Object.entries(G).forEach(([k,g])=>{M[k]=L.marker(g.at,{title:g.t.join(', '),zIndexOffset:1000-g.n[0]*10,icon:L.divIcon({className:'',html:`<div class="num" style="width:max-content;transform:translate(-50%,-50%)">${g.n.join(' · ')}</div>`,iconSize:[0,0]})}).bindPopup((g.p?`<img class="pop" src="${file(g.p[0][0],330)}" alt="">`:'')+[...new Set(g.t)].join('<br>'),{offset:[0,-10]}).addTo(m)});
  const all=()=>{m.closePopup();m.fitBounds(line,{padding:[34,34],animate:false})};all();
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='all')return all();if(b.dataset.k==='city'){m.closePopup();return m.fitBounds(P.filter(inCity).map(x=>x.at),{padding:[40,40],animate:false})}const x=P[b.dataset.k];m.setView(x.at,16,{animate:false});M[x.k].openPopup();box.querySelector('.lmap').scrollIntoView({block:'nearest'})}}
 function showRoute(){const D=DAYS[day-1];sel=-1;document.querySelectorAll('.map').forEach(e=>e.remove());document.querySelectorAll('.stop').forEach(e=>e.classList.remove('on'));const b=routeBox(D);$(wide.matches?'#side':'#route').append(b);drawRoute(b,D)}
@@ -184,12 +223,12 @@ function pick(i){const S=DAYS[day-1].stops,same=sel===i&&!wide.matches;sel=same?
 function show(n){day=n;sel=-1;const D=DAYS[n-1];document.body.dataset.day=n;$('#scene').innerHTML=SCENES[n-1];$('#title').textContent=D.title;$('#lead').textContent=D.lead;
  document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===n-1));let prev=null;const N={};path(D).forEach((x,k)=>N[x.i]=k+1);
  $('#stops').innerHTML=D.stops.map((s,i)=>{let a='';if(!s.nomap){const from=prev&&prev!==q(s)?prev:null;a=`<div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${dir(q(s),null,s.m)}">길찾기</a><button class="btn" data-i="${i}">지도 보기</button>${from?`<a class="btn" target="_blank" rel="noopener" href="${dir(q(s),from,s.m)}">이전 장소에서</a>`:''}</div>`;prev=q(s)}
- return `<li class="stop"><div class="time">${s.t}</div><div class="box"><h3>${N[i]?`<span class="pin">${N[i]}</span>`:''}${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
+ return `<li class="stop"><div class="time">${s.t}</div><div class="box${PHOTO[s.n]?' has':''}">${PHOTO[s.n]?`<button class="thumb" aria-expanded="false" aria-label="${s.n} 사진 보기"><img src="${file(PHOTO[s.n][0][0],330)}" alt="" loading="lazy"><span>사진</span></button>`:''}<h3>${N[i]?`<span class="pin">${N[i]}</span>`:''}${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
  showRoute();
  history.replaceState(null,'','#'+n)}
 $('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-n="${i+1}">${d.tab}<small>${d.w}요일</small></button>`).join('');
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.n);scrollTo(0,0)}};
-$('#stops').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};
+$('#stops').onclick=e=>{const b=e.target.closest('[data-i]');if(b)return pick(+b.dataset.i);const x=e.target.closest('.box.has');if(x&&(e.target.closest('.thumb')||!e.target.closest('a,button,.photos,.map')))togglePhoto(x.parentNode)};
 wide.onchange=()=>show(day);
 let done={};try{done=JSON.parse(localStorage.getItem('nagoya')||'{}')}catch{}
 $('#todo').innerHTML=TODO.map(t=>`<li><label><input type="checkbox" value="${t}" ${done[t]?'checked':''}><span>${t}</span></label></li>`).join('');
