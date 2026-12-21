@@ -7,7 +7,10 @@
 <title>우리 가족 나고야 여행</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="maplibre-gl.css">
 <script src="leaflet.js"></script>
+<script src="maplibre-gl.js"></script>
+<script src="leaflet-maplibre-gl.js"></script>
 <style>
 :root{--ink:#16243a;--sub:#53627a;--line:#d5dee8;--bg:#f1f5f9;--card:#fff;--c:#3d4fc4;--soft:#e7eafb}
 body[data-day="2"]{--c:#1f6f94;--soft:#dff0f7}
@@ -155,14 +158,20 @@ function mapBox(s){const d=document.createElement('div');d.className='map';d.inn
 const AT={'中部国際空港 第2ターミナル':[34.8548,136.8161],'名古屋駅 桜通口':[35.1710,136.8837],'大須観音':[35.1598,136.8994],'大須商店街':[35.1592,136.9040],'名鉄バスセンター':[35.1688,136.8842],'なばなの里':[35.0815,136.7035],'中部電力 MIRAI TOWER':[35.1723,136.9083],'白川郷 合掌造り集落':[36.2575,136.9065],'高山 古い町並':[36.1411,137.2595],'オアシス21':[35.1709,136.9096],'犬山城':[35.3883,136.9392],'三光稲荷神社 犬山':[35.3869,136.9391],'犬山城下町':[35.3835,136.9395],'JRセントラルタワーズ タワーズプラザ':[35.1709,136.8826],'名鉄名古屋駅':[35.1692,136.8846],'徳川園':[35.1848,136.9325],'熱田神宮':[35.1275,136.9087],'名古屋城':[35.1849,136.8997],'金シャチ横丁 義直ゾーン':[35.1826,136.8962],'ジェイアール名古屋タカシマヤ':[35.1714,136.8830]};
 const inCity=p=>p.at[0]>35.1&&p.at[0]<35.2&&p.at[1]>136.87&&p.at[1]<136.95;
 function path(D){const P=[];D.stops.forEach((s,i)=>{if(s.nomap||!AT[q(s)])return;const k=q(s);if(!P.length||P[P.length-1].k!==k)P.push({k,i,n:s.n,at:AT[k]})});return P}
-let lm=null;
+let lm=null,STYLE=null;
+// 바탕 지도: 한글 지명이 있으면 한글, 없으면 영어로 표시합니다.
+function koStyle(){return STYLE=STYLE||fetch('https://tiles.openfreemap.org/styles/bright').then(r=>r.json()).then(st=>{
+ st.layers=st.layers.filter(l=>!/poi|housenumber/.test(l.id)||/transit|station|rail/.test(l.id));
+ st.layers.forEach(l=>{const t=l.layout&&l.layout['text-field'];if(t&&JSON.stringify(t).includes('name'))l.layout['text-field']=['coalesce',['get','name:ko'],['get','name:en'],['get','name:latin'],['get','name']]});return st})}
+function baseMap(m){m.attributionControl.addAttribution('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+ koStyle().then(st=>{if(lm===m)L.maplibreGL({style:JSON.parse(JSON.stringify(st)),interactive:false}).addTo(m)}).catch(()=>{STYLE=null})}
 function routeBox(D){const P=path(D),K=P.map(x=>x.k),d=document.createElement('div');d.className='map route';
  const all=`https://www.google.com/maps/dir/?api=1&origin=${E(K[0])}&destination=${E(K[K.length-1])}&waypoints=${E(K.slice(1,-1).join('|'))}&travelmode=driving&hl=ko`;
  d.innerHTML=`<b>${D.tab} 전체 동선</b><p>번호 순서대로 가요. 아래 장소를 누르면 지도가 그곳으로 확대돼요.</p><div class="lmap"></div><ol class="chips">${P.map((x,k)=>`<li><button data-k="${k}"><span class="pin">${k+1}</span>${x.n}</button></li>`).join('')}</ol><div class="acts" style="padding:0 14px 14px;margin:12px 0 0"><button class="btn" style="margin:0" data-k="all">전체 보기</button>${new Set(P.filter(inCity).map(x=>x.k)).size>1&&!P.every(inCity)?'<button class="btn" style="margin:0" data-k="city">나고야 시내 크게</button>':''}<a class="btn" style="margin:0" target="_blank" rel="noopener" href="${all}">구글맵에서 보기</a></div>`;return d}
 function drawRoute(box,D){if(lm){lm.remove();lm=null}if(!window.L)return;const P=path(D),phone=matchMedia('(pointer:coarse)').matches,color=getComputedStyle(document.body).getPropertyValue('--c').trim();
  const m=lm=L.map(box.querySelector('.lmap'),{scrollWheelZoom:false,dragging:!phone,zoomSnap:.5});m.attributionControl.setPrefix(false);
- L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">국토지리원(일본)</a>'}).addTo(m);
- const line=P.map(x=>x.at);L.polyline(line,{color:'#fff',weight:8,opacity:.9}).addTo(m);L.polyline(line,{color,weight:4}).addTo(m);
+ baseMap(m);
+ const line=P.map(x=>x.at);L.polyline(line,{color:'#fff',weight:7,opacity:.85}).addTo(m);L.polyline(line,{color,weight:4,dashArray:'2 9',lineCap:'round'}).addTo(m);
  const G={};P.forEach((x,k)=>(G[x.k]=G[x.k]||{at:x.at,n:[],t:[]},G[x.k].n.push(k+1),G[x.k].t.push(x.n)));
  const M={};Object.entries(G).forEach(([k,g])=>{M[k]=L.marker(g.at,{title:g.t.join(', '),zIndexOffset:1000-g.n[0]*10,icon:L.divIcon({className:'',html:`<div class="num" style="width:max-content;transform:translate(-50%,-50%)">${g.n.join(' · ')}</div>`,iconSize:[0,0]})}).bindPopup([...new Set(g.t)].join('<br>'),{offset:[0,-10]}).addTo(m)});
  const all=()=>{m.closePopup();m.fitBounds(line,{padding:[34,34],animate:false})};all();
