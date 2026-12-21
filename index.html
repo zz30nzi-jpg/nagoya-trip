@@ -161,10 +161,10 @@ function path(D){const P=[];D.stops.forEach((s,i)=>{if(s.nomap||!AT[q(s)])return
 let lm=null,STYLE=null;
 // 바탕 지도: 한글 지명이 있으면 한글, 없으면 영어로 표시합니다.
 function koStyle(){return STYLE=STYLE||fetch('https://tiles.openfreemap.org/styles/bright').then(r=>r.json()).then(st=>{
- st.layers=st.layers.filter(l=>!/poi|housenumber/.test(l.id)||/transit|station|rail/.test(l.id));
+ st.layers=st.layers.filter(l=>l.id==='poi_transit'||!/poi|housenumber|name-minor|name-path|oneway/.test(l.id));
+ const tr=st.layers.find(l=>l.id==='poi_transit');if(tr)tr.filter=['in','class','railway','rail','airport'];
  st.layers.forEach(l=>{const t=l.layout&&l.layout['text-field'];if(t&&JSON.stringify(t).includes('name'))l.layout['text-field']=['coalesce',['get','name:ko'],['get','name:en'],['get','name:latin'],['get','name']]});return st})}
-function baseMap(m){m.attributionControl.addAttribution('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
- koStyle().then(st=>{if(lm===m)L.maplibreGL({style:JSON.parse(JSON.stringify(st)),interactive:false}).addTo(m)}).catch(()=>{STYLE=null})}
+function baseMap(m){koStyle().then(st=>{if(lm===m)L.maplibreGL({style:JSON.parse(JSON.stringify(st)),interactive:false}).addTo(m)}).catch(()=>{STYLE=null})}
 function routeBox(D){const P=path(D),K=P.map(x=>x.k),d=document.createElement('div');d.className='map route';
  const all=`https://www.google.com/maps/dir/?api=1&origin=${E(K[0])}&destination=${E(K[K.length-1])}&waypoints=${E(K.slice(1,-1).join('|'))}&travelmode=driving&hl=ko`;
  d.innerHTML=`<b>${D.tab} 전체 동선</b><p>번호 순서대로 가요. 아래 장소를 누르면 지도가 그곳으로 확대돼요.</p><div class="lmap"></div><ol class="chips">${P.map((x,k)=>`<li><button data-k="${k}"><span class="pin">${k+1}</span>${x.n}</button></li>`).join('')}</ol><div class="acts" style="padding:0 14px 14px;margin:12px 0 0"><button class="btn" style="margin:0" data-k="all">전체 보기</button>${new Set(P.filter(inCity).map(x=>x.k)).size>1&&!P.every(inCity)?'<button class="btn" style="margin:0" data-k="city">나고야 시내 크게</button>':''}<a class="btn" style="margin:0" target="_blank" rel="noopener" href="${all}">구글맵에서 보기</a></div>`;return d}
