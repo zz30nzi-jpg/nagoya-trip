@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Pretendar
 button,a{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-header{padding:28px 0 18px}
+header.wrap{padding-top:40px;padding-bottom:18px}
 h1{font-size:clamp(28px,6vw,42px);line-height:1.2;letter-spacing:-.03em;margin:0;font-weight:800}
 header p{margin:6px 0 0;color:var(--sub)}
 nav:not(.bar){position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -90,8 +90,8 @@ ol.stops{list-style:none;margin:0;padding:0}
 @media(max-width:899px){
  #side{display:none}
  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
- header{padding:16px 0 8px}h1{font-size:24px}header p{font-size:15px;margin-top:2px}
- .tabs{gap:4px;padding-top:6px;padding-bottom:6px}.tabs button{min-height:50px}
+ header.wrap{padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:12px}h1{font-size:24px}header p{font-size:15px;margin-top:4px}
+ .tabs{gap:4px;padding-top:10px;padding-bottom:8px}.tabs button{min-height:50px}
  .scene{height:92px;margin-top:12px;border-radius:14px}
  h2{font-size:22px;margin-top:14px}.lead{margin-bottom:12px}
  .stop{display:block;padding-bottom:12px}
@@ -104,10 +104,10 @@ ol.stops{list-style:none;margin:0;padding:0}
  .bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .bar button[aria-current=page]{color:var(--c);font-weight:700}
  body[data-view=list] :is(#route,.info),body[data-view=map] :is(header,.scene,#title,#lead,.cols,.info),body[data-view=info] :is(header,nav:not(.bar),.scene,#title,#lead,.cols,#route){display:none}
- .info{margin:0;border:0;padding:22px 0 30px}
+ .info{margin:0;border:0;padding:32px 0 30px}
  #route{margin:10px 0}
  .route>b,.route>p{display:none}
- .lmap{height:calc(100vh - 280px - env(safe-area-inset-bottom));height:calc(100dvh - 280px - env(safe-area-inset-bottom));min-height:260px}
+ .lmap{height:calc(100vh - 286px - env(safe-area-inset-bottom));height:calc(100dvh - 286px - env(safe-area-inset-bottom));min-height:260px}
  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips li{flex:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
