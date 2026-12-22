@@ -56,6 +56,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 .photos figcaption{font-size:15px;margin-top:5px}
 .photos figcaption a{display:block;color:var(--sub);font-size:13px}
 .pop{display:block;width:180px;height:115px;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.more{display:inline-block;margin-top:4px;padding:6px 0;color:var(--c);font-weight:700;font-size:15px}
 .acts{clear:both;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;text-decoration:none;font-weight:600;font-size:16px;cursor:pointer}
 .btn.main{background:var(--c);border-color:var(--c);color:#fff}
@@ -145,7 +146,7 @@ const DAYS=[
  {t:'13:00',n:'오스 관음',j:'大須観音',d:'새해를 맞은 절 풍경을 구경해요. 비행기가 늦으면 여기는 건너뛰어요.'},
  {t:'13:30',n:'오스 상점가',j:'大須商店街',d:'길거리 음식으로 가볍게 점심. 1일에는 문을 닫은 가게도 있어요.',m:'walking'},
  {t:'14:50',n:'직행버스 줄 서기',j:'名鉄バスセンター',d:'4층에서 타요. 15:20 출발, 편도 1,300엔, 예약 없이 선착순이에요.'},
- {t:'15:55',n:'나바나노사토',j:'なばなの里',d:'도착하면 식당부터 가서 이른 저녁을 먹어요. 1시간 넘게 기다려야 하면 불빛을 먼저 보고 나고야역에서 저녁을 먹어요.',g:'예약 없이 선착순'},
+ {t:'15:55',n:'나바나노사토',j:'なばなの里',l:['https://m.blog.naver.com/mullespace/223077640537','블로그 후기 보기'],d:'도착하면 식당부터 가서 이른 저녁을 먹어요. 1시간 넘게 기다려야 하면 불빛을 먼저 보고 나고야역에서 저녁을 먹어요.',g:'예약 없이 선착순'},
  {t:'17:00',n:'불빛 축제',j:'なばなの里',d:'해가 지면 불이 켜져요. 빛의 터널과 온실을 둘러봐요.',nomap:1},
  {t:'18:50',n:'버스로 나고야 복귀',d:'나고야역까지 40분쯤 걸려요. 줄이 길 수 있으니 조금 일찍 나와요.',nomap:1},
  {t:'19:30',n:'호텔 체크인',...HOTEL,d:'편의점에서 내일 아침거리를 사두고 일찍 쉬어요.'}]},
@@ -248,7 +249,7 @@ function pick(i){const S=DAYS[day-1].stops,same=sel===i&&!wide.matches;sel=same?
 function show(n){day=n;sel=-1;const D=DAYS[n-1];document.body.dataset.day=n;$('#scene').innerHTML=SCENES[n-1];$('#title').textContent=D.title;$('#lead').textContent=D.lead;
  document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===n-1));let prev=null;const N={};path(D).forEach((x,k)=>N[x.i]=k+1);
  $('#stops').innerHTML=D.stops.map((s,i)=>{let a='';if(!s.nomap){const from=prev&&prev!==q(s)?prev:null;a=`<div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${dir(q(s),null,s.m)}">길찾기</a><button class="btn" data-i="${i}">지도 보기</button>${from?`<a class="btn" target="_blank" rel="noopener" href="${dir(q(s),from,s.m)}">이전 장소에서</a>`:''}</div>`;prev=q(s)}
- return `<li class="stop"><div class="time">${s.t}</div><div class="box${PHOTO[s.n]?' has':''}">${PHOTO[s.n]?`<button class="thumb" aria-expanded="false" aria-label="${s.n} 사진 보기"><img src="${file(PHOTO[s.n][0][0],330)}" alt="" loading="lazy"><span>사진</span></button>`:''}<h3>${N[i]?`<span class="pin">${N[i]}</span>`:''}${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
+ return `<li class="stop"><div class="time">${s.t}</div><div class="box${PHOTO[s.n]?' has':''}">${PHOTO[s.n]?`<button class="thumb" aria-expanded="false" aria-label="${s.n} 사진 보기"><img src="${file(PHOTO[s.n][0][0],330)}" alt="" loading="lazy"><span>사진</span></button>`:''}<h3>${N[i]?`<span class="pin">${N[i]}</span>`:''}${s.n}</h3>${s.j?`<div class="jp" lang="ja">${s.j}</div>`:''}<p>${s.d}</p>${s.l?`<a class="more" target="_blank" rel="noopener" href="${s.l[0]}">${s.l[1]} ›</a>`:''}${s.g?`<span class="tag">${s.g}</span>`:''}${a}</div></li>`}).join('');
  showRoute();
  history.replaceState(null,'','#'+n)}
 $('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-n="${i+1}">${d.tab}<small>${d.w}요일</small></button>`).join('');
